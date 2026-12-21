@@ -35,7 +35,7 @@
 - **可对照**：答案和过程同时给出，方便学生自己核对；
 - **专心做一件事**：只解决「进制转换」和「补码运算」两个知识点，不堆功能。
 
-本仓库当前由 **陈冠宇** 负责其中的 `converter.py`（进制转换核心算法）模块，其余模块由组员在各自分支开发。
+本仓库已完成 `converter.py`（进制转换核心算法，陈冠宇）、`complement.py`（补码加减法，樊浩然）和 `tests/`（单元测试，苏垚鑫），`ui.py`（界面）仍在各自分支开发联调中。
 
 ---
 
@@ -122,7 +122,17 @@ python converter.py
 
 **没有任何运行参数，也不需要安装依赖。**
 
-### 5.4 遇到中文乱码怎么办（Windows）
+### 5.4 运行单元测试
+
+在仓库根目录执行：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+测试只依赖 Python 标准库 `unittest`。当前共 45 个测试，44 个通过、1 个跳过（跳过项是 8 位有符号数最小值 `-128` 的已知限制，详见需求文档 7.4 节）。
+
+### 5.5 遇到中文乱码怎么办（Windows）
 
 如果输出里的中文变成了一堆乱码或者问号，是终端编码没对上。在运行前先执行一次：
 
@@ -165,14 +175,18 @@ for line in answer["steps"]:        # 逐行打印计算过程
 ```
 intro-project-team3/
 ├── converter.py                        进制转换核心算法（陈冠宇，已实现）
-├── complement.py                       补码加减法运算（樊浩然，开发中）
-├── ui.py                               图形界面（张松，开发中）
-├── tests/                              单元测试（苏垚鑫，开发中）
+├── complement.py                       补码加减法运算（樊浩然，已实现）
+├── ui.py                               图形界面（张松，分支开发中，尚未合并）
+├── tests/                              单元测试（苏垚鑫，已实现）
+│   ├── __init__.py
+│   ├── test_converter.py               进制转换测试
+│   └── test_complement.py              补码运算测试
 ├── images/
 │   ├── run_screenshot.png              命令行运行截图
 │   └── converter_ui_sketch.png         界面设计草图
 ├── Project_Requirements_and_Design.md  需求与设计文档
 ├── AI_Prompts_Log.md                   AI 协作日志
+├── 答辩演示.pptx                        答辩演示文稿
 ├── README.md                           本文件
 └── LICENSE                             开源协议（MIT）
 ```
@@ -185,9 +199,9 @@ intro-project-team3/
 |---|---|---|
 | 需求与设计文档 | 白钰坤、陈冠宇 | ✅ 已完成 |
 | 进制转换算法 `converter.py` | 陈冠宇 | ✅ 已完成（96000 组交叉验证通过） |
-| 补码加减法 `complement.py` | 樊浩然 | 🚧 开发中 |
-| 图形界面 `ui.py` | 张松 | 🚧 开发中 |
-| 单元测试与演示 PPT | 苏垚鑫 | 🚧 开发中 |
+| 补码加减法 `complement.py` | 樊浩然 | ✅ 已完成（PR #2 已合并） |
+| 图形界面 `ui.py` | 张松 | 🚧 分支开发中（`docs/zhangsong-ui`，待联调合并） |
+| 单元测试与演示 PPT | 苏垚鑫 | ✅ 已完成（45 个测试：44 通过、1 跳过；PPT 已完成） |
 | README 与开源协议 | 陈冠宇 | ✅ 已完成 |
 
 ---
@@ -199,8 +213,8 @@ intro-project-team3/
 | 白钰坤（组长） | 2610251234 | 需求文档、仓库管理、合并 PR | `docs/leader-requirements` |
 | **陈冠宇** | 2610251236 | 进制转换算法 `converter.py` | `feat/A-converter` |
 | 樊浩然 | 2610250789 | 补码加减法 `complement.py` | `feat/B-complement` |
-| 张松 | 2610251087 | 图形界面 `ui.py` | `feat/C-ui` |
-| 苏垚鑫 | 2610250058 | 单元测试、文档、演示 PPT | `docs/D-test-ppt` |
+| 张松 | 2610251087 | 图形界面 `ui.py` | `docs/zhangsong-ui` |
+| 苏垚鑫 | 2610250058 | 单元测试、文档、演示 PPT | `docs/suyaoxin-requirements` |
 
 **协作方式**：每人从 `main` 拉出自己的分支 → 在自己的分支上开发 → 推送到 GitHub → 发起 Pull Request → 由组长审查并合并回 `main`。
 
