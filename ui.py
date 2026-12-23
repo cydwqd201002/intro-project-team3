@@ -45,9 +45,16 @@ class UI:
                 print("位宽只能是 8 或 16")
                 return
 
-            simulate_complement(int(a), int(b), op, bits)
+            a = int(a)
+            b = int(b)
         except ValueError:
             print("输入格式错误，请重新输入")
+            return
+
+        try:
+            simulate_complement(a, b, op, bits)
+        except ValueError as exc:
+            print(f"输入有误：{exc}")
 
     def run(self):
         while True:
