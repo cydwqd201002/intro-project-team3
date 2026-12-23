@@ -1,0 +1,1845 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>进制转换与补码演示器 · 计算机导论第 3 组</title>
+  <style>
+:root {
+  --bg: #070b18;
+  --bg-soft: #0b1226;
+  --panel: rgba(15, 23, 48, 0.86);
+  --panel-2: rgba(9, 15, 33, 0.68);
+  --line: rgba(148, 163, 255, 0.16);
+  --line-strong: rgba(103, 232, 249, 0.3);
+  --text: #eef2ff;
+  --muted: #94a3c4;
+  --muted-2: #6f7ea8;
+  --cyan: #67e8f9;
+  --cyan-soft: rgba(103, 232, 249, 0.12);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.12);
+  --green: #34d399;
+  --red: #fb7185;
+  --amber: #fbbf24;
+  --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--sans);
+  color: var(--text);
+  background:
+    radial-gradient(circle at 12% -6%, rgba(34, 211, 238, 0.12), transparent 34%),
+    radial-gradient(circle at 92% 8%, rgba(139, 92, 246, 0.14), transparent 32%),
+    linear-gradient(180deg, #080d1c 0%, #070b18 55%, #060914 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(148, 163, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 255, 0.035) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(circle at 50% 34%, black 0%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 34%, black 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.glow {
+  position: fixed;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.glow-a {
+  top: -220px;
+  left: -140px;
+  background: #22d3ee;
+}
+
+.glow-b {
+  top: 160px;
+  right: -200px;
+  background: #8b5cf6;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 30px 0 34px;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.brand-mark {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 14px;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(103, 232, 249, 0.14), rgba(167, 139, 250, 0.12));
+  box-shadow: 0 0 30px rgba(103, 232, 249, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(26px, 3.6vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  background: linear-gradient(118deg, #ffffff 0%, #c7d2fe 58%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding-top: 4px;
+}
+
+.ghost-btn {
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  background: rgba(12, 19, 40, 0.6);
+  font-family: var(--sans);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.ghost-btn:hover {
+  color: #fff;
+  border-color: var(--line-strong);
+  background: rgba(103, 232, 249, 0.08);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(12, 19, 40, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.tab {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 11px;
+  color: var(--muted);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tab:hover {
+  color: #fff;
+}
+
+.tab.active {
+  color: #fff;
+  background: linear-gradient(120deg, rgba(103, 232, 249, 0.18), rgba(167, 139, 250, 0.2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 24px rgba(103, 232, 249, 0.07);
+}
+
+.tab-hint {
+  margin: 0 10px 0 8px;
+  color: var(--muted-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+  animation: panelIn 0.3s ease both;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.86fr) minmax(0, 1.14fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  padding: 21px;
+  background: linear-gradient(180deg, rgba(18, 27, 56, 0.9), rgba(11, 18, 40, 0.9));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(14px);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  border-radius: 9px;
+  color: var(--cyan);
+  background: rgba(103, 232, 249, 0.1);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field > span,
+.field-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  color: #fff;
+  background: rgba(6, 11, 26, 0.68);
+  font-family: var(--mono);
+  font-size: 17px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+input[type="text"]::placeholder {
+  color: var(--muted-2);
+}
+
+input[type="text"]:focus {
+  border-color: rgba(103, 232, 249, 0.68);
+  background: rgba(6, 11, 26, 0.86);
+  box-shadow: 0 0 0 4px rgba(103, 232, 249, 0.08);
+}
+
+.base-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dual-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.arrow {
+  padding-bottom: 11px;
+  color: var(--muted-2);
+  font-size: 20px;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(6, 11, 26, 0.55);
+}
+
+.segmented button {
+  flex: 1;
+  min-width: 38px;
+  padding: 8px 9px;
+  border: none;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.segmented button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.segmented button.active {
+  color: #07101f;
+  background: linear-gradient(120deg, var(--cyan), var(--violet));
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(103, 232, 249, 0.16);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.preset {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(103, 232, 249, 0.05);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.preset:hover {
+  color: #fff;
+  border-color: rgba(103, 232, 249, 0.36);
+  background: rgba(103, 232, 249, 0.1);
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 13px;
+  color: #05101e;
+  background: linear-gradient(120deg, #67e8f9, #a78bfa);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(103, 232, 249, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 38px rgba(103, 232, 249, 0.22);
+}
+
+.primary-btn:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.hint {
+  margin: 12px 0 0;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.result-area {
+  min-height: 220px;
+}
+
+.empty-text {
+  padding: 70px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.error-box {
+  padding: 17px 18px;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  border-radius: 14px;
+  color: #ffe4e6;
+  background: rgba(251, 113, 133, 0.08);
+  font-size: 14px;
+  line-height: 1.7;
+  animation: panelIn 0.25s ease both;
+}
+
+.error-box strong {
+  color: var(--red);
+}
+
+.result-hero {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 17px 18px;
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(103, 232, 249, 0.08), rgba(167, 139, 250, 0.09));
+}
+
+.base-tag {
+  color: #fff;
+  font-family: var(--mono);
+  font-size: clamp(22px, 2.8vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.base-tag sub {
+  color: var(--cyan);
+  font-size: 0.55em;
+}
+
+.base-tag.result {
+  color: #c6fbff;
+  text-shadow: 0 0 22px rgba(103, 232, 249, 0.22);
+}
+
+.base-tag.result sub {
+  color: var(--violet);
+}
+
+.equals {
+  color: var(--violet);
+  font-size: 25px;
+  font-family: var(--mono);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.step-line {
+  padding: 1px 0;
+  color: #dbe4ff;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: rise 0.35s ease both;
+  animation-delay: calc(var(--i) * 24ms);
+}
+
+.step-line.division {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.026);
+}
+
+.step-line.conclude {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.step-line.note {
+  color: #f3d9a4;
+}
+
+.step-title {
+  margin: 9px 0 1px;
+  color: var(--violet);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  animation: rise 0.35s ease both;
+  animation-delay: calc(var(--i) * 24ms);
+}
+
+.step-spacer {
+  height: 5px;
+}
+
+/* ---------- 补码结果 ---------- */
+
+.comp-verdict-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.verdict.good {
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.verdict.bad {
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #fecdd3;
+  background: rgba(251, 113, 133, 0.12);
+}
+
+.verdict-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.big-expression {
+  margin: 0 0 15px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: clamp(21px, 2.5vw, 30px);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  animation: rise 0.35s ease both;
+}
+
+.big-expression .res {
+  color: var(--cyan);
+}
+
+.big-expression.over .res {
+  color: #fecdd3;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  color: #c6d2f1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notes li::before {
+  content: "› ";
+  color: var(--violet);
+}
+
+.code-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.code-card {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(6, 11, 26, 0.46);
+}
+
+.code-card h3 {
+  margin: 0 0 9px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.code-caption {
+  margin: -5px 0 9px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.code-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 6px 0;
+}
+
+.code-label {
+  flex: none;
+  width: 29px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.code-bits {
+  color: #dbeafe;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 1px;
+  word-break: break-all;
+}
+
+.code-bits .sign {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.code-bits .na {
+  color: var(--muted-2);
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.addition-card {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(6, 11, 26, 0.46);
+}
+
+.addition-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.addition-head h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 13.5px;
+}
+
+.addition-expr {
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.add-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+  color: #dbeafe;
+  font-family: var(--mono);
+  font-size: 14px;
+  animation: rise 0.35s ease both;
+}
+
+.add-op {
+  flex: none;
+  width: 14px;
+  color: var(--violet);
+}
+
+.add-bits {
+  letter-spacing: 1px;
+  word-break: break-all;
+}
+
+.add-bits .sign {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.add-line.rule {
+  min-height: 13px;
+}
+
+.add-line.rule .add-bits {
+  color: var(--muted-2);
+  letter-spacing: 0;
+}
+
+.add-carry {
+  margin-left: 4px;
+  color: var(--muted-2);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.comp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+  color: var(--muted-2);
+  font-size: 11px;
+}
+
+.panel-foot {
+  margin-top: 18px;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+footer {
+  margin-top: 26px;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 920px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+  }
+
+  .header-actions {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: min(100% - 28px, 1240px);
+    padding-top: 20px;
+  }
+
+  .brand {
+    align-items: flex-start;
+  }
+
+  .base-row {
+    grid-template-columns: 1fr;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  .code-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tab-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body.static *,
+body.static *::before,
+body.static *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+</style>
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">01</div>
+        <div>
+          <div class="eyebrow">计算机导论 · 第 3 组</div>
+          <h1>进制转换与补码演示器</h1>
+          <p class="tagline">不只告诉你答案，把每一步算给你看。</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="ghost-btn" id="fullscreen-btn">全屏演示</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="功能切换">
+      <button type="button" class="tab active" data-tab="convert" aria-selected="true">进制转换</button>
+      <button type="button" class="tab" data-tab="complement" aria-selected="false">补码加减法</button>
+      <span class="tab-hint">按 1 / 2 切换</span>
+    </nav>
+
+    <main>
+      <section id="panel-convert" class="panel active">
+        <div class="workspace">
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">01</span>
+              <h2>输入参数</h2>
+            </div>
+
+            <label class="field">
+              <span>要转换的数值</span>
+              <input id="conv-value" type="text" value="23" placeholder="例如 23、-7、1A、FF" autocomplete="off" spellcheck="false">
+            </label>
+
+            <div class="base-row">
+              <div class="field">
+                <span>源进制</span>
+                <div class="segmented" id="src-bases" role="group" aria-label="源进制">
+                  <button type="button" data-base="2">2</button>
+                  <button type="button" data-base="8">8</button>
+                  <button type="button" data-base="10" class="active">10</button>
+                  <button type="button" data-base="16">16</button>
+                </div>
+              </div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="field">
+                <span>目标进制</span>
+                <div class="segmented" id="dst-bases" role="group" aria-label="目标进制">
+                  <button type="button" data-base="2" class="active">2</button>
+                  <button type="button" data-base="8">8</button>
+                  <button type="button" data-base="10">10</button>
+                  <button type="button" data-base="16">16</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="presets" id="conv-presets" aria-label="转换示例">
+              <button type="button" class="preset" data-value="23" data-src="10" data-dst="2">23₁₀ → ₂</button>
+              <button type="button" class="preset" data-value="1A" data-src="16" data-dst="10">1A₁₆ → ₁₀</button>
+              <button type="button" class="preset" data-value="777" data-src="8" data-dst="10">777₈ → ₁₀</button>
+              <button type="button" class="preset" data-value="-23" data-src="10" data-dst="2">−23₁₀ → ₂</button>
+              <button type="button" class="preset" data-value="FF" data-src="16" data-dst="2">FF₁₆ → ₂</button>
+              <button type="button" class="preset" data-value="0" data-src="10" data-dst="2">0₁₀ → ₂</button>
+            </div>
+
+            <button type="button" id="conv-run" class="primary-btn">开始演示</button>
+            <p class="hint">支持 2 / 8 / 10 / 16 进制互转；可输入负数，十六进制字母大小写均可。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">02</span>
+              <h2>结果与推导步骤</h2>
+            </div>
+            <div id="conv-result" class="result-area" aria-live="polite">
+              <p class="empty-text">输入数值并点击「开始演示」。</p>
+            </div>
+          </div>
+        </div>
+        <p class="panel-foot">先按权展开还原成十进制，再用除基取余转成目标进制；每一步中间算式都会列出来。</p>
+      </section>
+
+      <section id="panel-complement" class="panel">
+        <div class="workspace">
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">01</span>
+              <h2>输入参数</h2>
+            </div>
+
+            <div class="dual-inputs">
+              <label class="field">
+                <span>第一个数 A</span>
+                <input id="comp-a" type="text" value="10" placeholder="例如 10 或 -5" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="field">
+                <span>第二个数 B</span>
+                <input id="comp-b" type="text" value="20" placeholder="例如 20 或 -128" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+
+            <div class="settings-row">
+              <div class="field">
+                <span>运算</span>
+                <div class="segmented" id="comp-op" role="group" aria-label="运算">
+                  <button type="button" data-op="+" class="active">A + B</button>
+                  <button type="button" data-op="-">A − B</button>
+                </div>
+              </div>
+              <div class="field">
+                <span>位宽</span>
+                <div class="segmented" id="comp-bits" role="group" aria-label="位宽">
+                  <button type="button" data-bits="8" class="active">8 位</button>
+                  <button type="button" data-bits="16">16 位</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="presets" id="comp-presets" aria-label="补码示例">
+              <button type="button" class="preset" data-a="10" data-b="20" data-op="+" data-bits="8">10 + 20</button>
+              <button type="button" class="preset" data-a="100" data-b="50" data-op="+" data-bits="8">100 + 50（溢出）</button>
+              <button type="button" class="preset" data-a="-128" data-b="1" data-op="+" data-bits="8">−128 + 1</button>
+              <button type="button" class="preset" data-a="-1" data-b="-128" data-op="-" data-bits="8">−1 − (−128)</button>
+              <button type="button" class="preset" data-a="-32768" data-b="1" data-op="+" data-bits="16">−32768 + 1</button>
+              <button type="button" class="preset" data-a="0" data-b="-32768" data-op="-" data-bits="16">0 − (−32768)</button>
+            </div>
+
+            <button type="button" id="comp-run" class="primary-btn">开始演示</button>
+            <p class="hint">8 位范围 −128 ~ 127，16 位范围 −32768 ~ 32767；越界输入会给出提示。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">02</span>
+              <h2>机器数与补码加法</h2>
+            </div>
+            <div id="comp-result" class="result-area" aria-live="polite">
+              <p class="empty-text">输入两个数并点击「开始演示」。</p>
+            </div>
+          </div>
+        </div>
+        <p class="panel-foot">先写出原码、反码、补码；减法统一转成“A + (−B)”，再按位相加并判断是否溢出。</p>
+      </section>
+    </main>
+
+    <footer>
+      进制转换与补码演示器 · 计算机导论第 3 组 · Web 交互演示版<br>
+      核心算法与仓库中的 Python 版本保持一致
+    </footer>
+  </div>
+
+  <script>
+/*
+ * logic.js —— 进制转换与补码演示器的核心算法（浏览器 / Node 通用）
+ *
+ * 行为与仓库里的 converter.py / complement.py 保持一致：
+ *   - convert(value, srcBase, dstBase) -> { result, steps, error }
+ *   - simulateComplement(a, b, op, bits) -> 结构化结果，非法输入抛出 Error
+ */
+(function (global) {
+  'use strict';
+
+  const DIGITS = '0123456789ABCDEF';
+  const SUPPORTED_BASES = [2, 8, 10, 16];
+  const SUB = '₀₁₂₃₄₅₆₇₈₉';
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+  function sub(n) {
+    return String(n).split('').map(function (ch) {
+      return SUB[Number(ch)];
+    }).join('');
+  }
+
+  function sup(n) {
+    return String(n).split('').map(function (ch) {
+      return SUP[Number(ch)];
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------------
+   * 进制转换
+   * ------------------------------------------------------------------ */
+  function parseValue(value, base) {
+    let text = String(value).trim();
+    if (text === '') {
+      throw new Error('输入不能为空，请先输入一个整数');
+    }
+
+    let negative = false;
+    if (text[0] === '-') {
+      negative = true;
+      text = text.slice(1);
+    } else if (text[0] === '+') {
+      text = text.slice(1);
+    }
+
+    if (text === '') {
+      throw new Error('请输入整数，例如 23 或 -7');
+    }
+
+    text = text.toUpperCase();
+    const allowed = DIGITS.slice(0, base);
+    for (const ch of text) {
+      if (!allowed.includes(ch)) {
+        throw new Error(
+          '「' + ch + '」不是 ' + base + ' 进制里的合法数字（' +
+          base + ' 进制只能用 ' + allowed + '）'
+        );
+      }
+    }
+
+    return { absValue: parseInt(text, base), negative: negative, text: text };
+  }
+
+  function stepsBaseToDec(text, base) {
+    const values = text.split('').map(function (ch) {
+      return DIGITS.indexOf(ch);
+    });
+    const length = values.length;
+    const powers = values.map(function (_, i) {
+      return length - 1 - i;
+    });
+
+    const terms = values.map(function (v, i) {
+      return DIGITS[v] + '×' + base + sup(powers[i]);
+    });
+    const expanded = values.map(function (v, i) {
+      return v + '×' + Math.pow(base, powers[i]);
+    });
+    const products = values.map(function (v, i) {
+      return v * Math.pow(base, powers[i]);
+    });
+    const total = products.reduce(function (a, b) { return a + b; }, 0);
+
+    const lines = [
+      '(' + text + ')' + sub(base) + ' 按权展开 = ' + terms.join(' + '),
+      '= ' + expanded.join(' + '),
+      '= ' + products.join(' + '),
+      '= ' + total
+    ];
+    return { total: total, lines: lines };
+  }
+
+  function stepsDecToBase(number, base) {
+    if (number === 0) {
+      return { result: '0', lines: ['0 在任何进制下都是 0，无需转换'] };
+    }
+
+    const records = [];
+    let current = number;
+    while (current > 0) {
+      const quotient = Math.floor(current / base);
+      const remainder = current % base;
+      records.push({ n: current, q: quotient, r: remainder });
+      current = quotient;
+    }
+
+    const widthLeft = Math.max.apply(null, records.map(function (x) {
+      return String(x.n).length;
+    }));
+    const widthMid = Math.max.apply(null, records.map(function (x) {
+      return String(x.q).length;
+    }));
+
+    const rows = records.map(function (x) {
+      return String(x.n).padStart(widthLeft) +
+        ' ÷ ' + base + ' = ' +
+        String(x.q).padStart(widthMid) + ' 余 ' + x.r;
+    });
+
+    const reversed = records.map(function (x) { return x.r; }).reverse();
+    const result = reversed.map(function (r) { return DIGITS[r]; }).join('');
+
+    const lines = rows.slice();
+    lines.push('自下而上读取余数（最后得到的余数是最高位）：');
+    if (reversed.some(function (r) { return r >= 10; })) {
+      lines.push('  ' + reversed.map(function (r) {
+        return r + '(' + DIGITS[r] + ')';
+      }).join('  '));
+    } else {
+      lines.push('  ' + reversed.join('  '));
+    }
+    lines.push('所以 (' + number + ')' + sub(10) + ' = (' + result + ')' + sub(base));
+
+    return { result: result, lines: lines };
+  }
+
+  function convert(value, srcBase, dstBase) {
+    const src = Number(srcBase);
+    const dst = Number(dstBase);
+
+    if (!Number.isInteger(src) || !Number.isInteger(dst)) {
+      return {
+        result: null,
+        steps: [],
+        error: '进制必须是数字，可选 2 / 8 / 10 / 16'
+      };
+    }
+
+    const baseList = SUPPORTED_BASES.join(' / ');
+    if (!SUPPORTED_BASES.includes(src)) {
+      return {
+        result: null,
+        steps: [],
+        error: '源进制不在支持范围内，只能选 ' + baseList
+      };
+    }
+    if (!SUPPORTED_BASES.includes(dst)) {
+      return {
+        result: null,
+        steps: [],
+        error: '目标进制不在支持范围内，只能选 ' + baseList
+      };
+    }
+
+    let parsed;
+    try {
+      parsed = parseValue(value, src);
+    } catch (err) {
+      return { result: null, steps: [], error: err.message };
+    }
+
+    const absValue = parsed.absValue;
+    const negative = parsed.negative;
+    const text = parsed.text;
+
+    if (src === dst) {
+      const sameResult = (negative ? '-' : '') + text;
+      return {
+        result: sameResult,
+        steps: [
+          '源进制与目标进制都是 ' + src + ' 进制，不需要转换，结果就是 ' + sameResult
+        ],
+        error: null
+      };
+    }
+
+    const steps = [];
+    if (negative) {
+      steps.push('注意：原数是负数。先按正数转换，最后再给结果加上负号。');
+    }
+
+    let decimalValue;
+    let needExpand = false;
+
+    if (src === 10) {
+      decimalValue = absValue;
+      steps.push('源进制就是十进制，数值为 ' + decimalValue + '，直接进入下一步。');
+    } else {
+      needExpand = true;
+      steps.push('第 1 步：把 (' + text + ')' + sub(src) + ' 按权展开，还原成十进制');
+      const exp = stepsBaseToDec(text, src);
+      decimalValue = exp.total;
+      steps.push.apply(steps, exp.lines);
+    }
+
+    let resultBody;
+    if (dst === 10) {
+      resultBody = String(decimalValue);
+      steps.push('目标进制就是十进制，所以结果就是 ' + resultBody + '，无需再转换。');
+    } else {
+      if (needExpand) {
+        steps.push('');
+        steps.push('第 2 步：把十进制 ' + decimalValue + ' 用除基取余法转为 ' + dst + ' 进制');
+      } else {
+        steps.push('第 1 步：把十进制 ' + decimalValue + ' 用除基取余法转为 ' + dst + ' 进制');
+      }
+      const decToBase = stepsDecToBase(decimalValue, dst);
+      resultBody = decToBase.result;
+      steps.push.apply(steps, decToBase.lines);
+    }
+
+    const result = (negative ? '-' : '') + resultBody;
+    if (negative) {
+      steps.push('最后给结果加上负号，得到 ' + result);
+    }
+
+    return { result: result, steps: steps, error: null };
+  }
+
+  /* ------------------------------------------------------------------
+   * 补码 / 原码 / 反码
+   * ------------------------------------------------------------------ */
+  function signedRange(bits) {
+    return {
+      low: -(2 ** (bits - 1)),
+      high: 2 ** (bits - 1) - 1
+    };
+  }
+
+  function checkBits(bits) {
+    if (bits !== 8 && bits !== 16) {
+      throw new Error('位宽只能是 8 或 16');
+    }
+  }
+
+  function checkValue(num, bits) {
+    if (!Number.isInteger(num)) {
+      throw new Error('请输入整数');
+    }
+    const range = signedRange(bits);
+    if (num < range.low || num > range.high) {
+      throw new Error(
+        num + ' 超出 ' + bits + ' 位有符号数范围（' +
+        range.low + ' ~ ' + range.high + '）'
+      );
+    }
+  }
+
+  function binaryOf(num, bits) {
+    // 负数按模 2^bits 转成补码位串（16 位以内用普通 Number 即可精确表示）
+    let value = num;
+    if (value < 0) {
+      value += (1 << bits);
+    }
+    return value.toString(2).padStart(bits, '0');
+  }
+
+  function getOriginalCode(num, bits) {
+    bits = bits === undefined ? 8 : bits;
+    checkBits(bits);
+    checkValue(num, bits);
+    const range = signedRange(bits);
+    if (num === range.low) {
+      return null; // 最小负数没有对应位宽的原码
+    }
+    if (num >= 0) {
+      return '0' + num.toString(2).padStart(bits - 1, '0');
+    }
+    return '1' + Math.abs(num).toString(2).padStart(bits - 1, '0');
+  }
+
+  function getInverseCode(num, bits) {
+    bits = bits === undefined ? 8 : bits;
+    checkBits(bits);
+    checkValue(num, bits);
+    const orig = getOriginalCode(num, bits);
+    if (orig === null) {
+      return null; // 最小负数没有对应位宽的反码
+    }
+    if (num >= 0) {
+      return orig;
+    }
+    return '1' + orig.slice(1).split('').map(function (ch) {
+      return ch === '1' ? '0' : '1';
+    }).join('');
+  }
+
+  function getComplementCode(num, bits) {
+    bits = bits === undefined ? 8 : bits;
+    checkBits(bits);
+    checkValue(num, bits);
+    return binaryOf(num, bits);
+  }
+
+  function addBinary(binA, binB) {
+    if (binA.length !== binB.length) {
+      throw new Error('两个二进制数的长度必须相同');
+    }
+    const result = [];
+    let carry = 0;
+    for (let i = binA.length - 1; i >= 0; i -= 1) {
+      const bitSum = Number(binA[i]) + Number(binB[i]) + carry;
+      result.push(String(bitSum % 2));
+      carry = Math.floor(bitSum / 2);
+    }
+    return { result: result.reverse().join(''), carry: carry };
+  }
+
+  function checkOverflow(numA, numB, resultComp) {
+    if ((numA >= 0) !== (numB >= 0)) {
+      return false;
+    }
+    const resultNegative = resultComp[0] === '1';
+    return resultNegative !== (numA < 0);
+  }
+
+  function simulateComplement(a, b, opType, bits) {
+    bits = bits === undefined ? 8 : bits;
+    checkBits(bits);
+    checkValue(a, bits);
+    checkValue(b, bits);
+    if (opType !== '+' && opType !== '-') {
+      throw new Error('运算符只能是 + 或 -');
+    }
+
+    const range = signedRange(bits);
+    const originalA = a;
+    const originalB = b;
+    const originalOp = opType;
+
+    let operandB = b;
+    let effectiveOp = opType;
+    const notes = [];
+
+    if (opType === '-') {
+      operandB = -b;
+      effectiveOp = '+';
+      notes.push('减法转换为加法: A + (-B) = ' + a + ' + (' + operandB + ')');
+      if (operandB < range.low || operandB > range.high) {
+        notes.push(
+          '注意：-B = ' + operandB + ' 超出 ' + bits +
+          ' 位有符号数范围，按模 2^' + bits + ' 的补码运算处理'
+        );
+      }
+    }
+
+    const bInRange = operandB >= range.low && operandB <= range.high;
+
+    const aCodes = {
+      original: getOriginalCode(originalA, bits),
+      inverse: getInverseCode(originalA, bits),
+      complement: getComplementCode(originalA, bits)
+    };
+
+    const bCodes = {
+      original: bInRange ? getOriginalCode(operandB, bits) : null,
+      inverse: bInRange ? getInverseCode(operandB, bits) : null,
+      complement: bInRange ? getComplementCode(operandB, bits) : binaryOf(operandB, bits)
+    };
+
+    const addition = addBinary(aCodes.complement, bCodes.complement);
+    const overflow = bInRange
+      ? checkOverflow(originalA, operandB, addition.result)
+      : !(originalA + operandB >= range.low && originalA + operandB <= range.high);
+
+    let decimalResult = null;
+    if (!overflow) {
+      decimalResult = parseInt(addition.result, 2);
+      if (addition.result[0] === '1') {
+        decimalResult -= (1 << bits);
+      }
+    }
+
+    return {
+      originalA: originalA,
+      originalB: originalB,
+      originalOp: originalOp,
+      a: originalA,
+      b: operandB,
+      op: effectiveOp,
+      bits: bits,
+      low: range.low,
+      high: range.high,
+      notes: notes,
+      aCodes: aCodes,
+      bCodes: bCodes,
+      bInRange: bInRange,
+      addition: addition,
+      overflow: overflow,
+      decimalResult: decimalResult
+    };
+  }
+
+  const api = {
+    convert: convert,
+    simulateComplement: simulateComplement,
+    getOriginalCode: getOriginalCode,
+    getInverseCode: getInverseCode,
+    getComplementCode: getComplementCode,
+    addBinary: addBinary,
+    checkOverflow: checkOverflow,
+    parseValue: parseValue
+  };
+
+  global.DemoLogic = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+(function () {
+  'use strict';
+
+  const $ = function (selector, root) {
+    return (root || document).querySelector(selector);
+  };
+  const $$ = function (selector, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(selector));
+  };
+
+  const state = {
+    convert: { src: 10, dst: 2 },
+    comp: { op: '+', bits: 8 }
+  };
+
+  /* ?static=1 关闭动画，方便截图或不想看动画时使用 */
+  try {
+    if (new URLSearchParams(window.location.search).get('static') === '1') {
+      document.body.classList.add('static');
+    }
+  } catch (err) {
+    /* 忽略旧浏览器不支持 URLSearchParams 的情况 */
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[ch];
+    });
+  }
+
+  function bitsHtml(bits) {
+    if (bits === null || bits === undefined) {
+      return '<span class="na">无法表示</span>';
+    }
+    const text = String(bits);
+    return '<span class="sign">' + esc(text[0]) + '</span>' + esc(text.slice(1));
+  }
+
+  function syncSegmented(container, attr, value) {
+    $$('button', container).forEach(function (button) {
+      button.classList.toggle('active', String(button.dataset[attr]) === String(value));
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 进制转换
+   * ------------------------------------------------------------------ */
+  const convValue = $('#conv-value');
+  const srcBases = $('#src-bases');
+  const dstBases = $('#dst-bases');
+  const convResult = $('#conv-result');
+
+  function renderStepLine(line, index) {
+    if (line === '') {
+      return '<div class="step-spacer" style="--i:' + index + '"></div>';
+    }
+
+    let cls = 'step-line';
+    if (/^第\s*\d+\s*步/.test(line)) {
+      cls = 'step-title';
+    } else if (line.indexOf('÷') !== -1) {
+      cls += ' division';
+    } else if (line.indexOf('所以') === 0) {
+      cls += ' conclude';
+    } else if (line.indexOf('自下而上') === 0) {
+      cls += ' note';
+    }
+
+    return '<div class="' + cls + '" style="--i:' + index + '">' +
+      esc(line) + '</div>';
+  }
+
+  function renderConversion(res, src, dst, rawValue) {
+    if (res.error) {
+      convResult.innerHTML = '<div class="error-box"><strong>无法转换：</strong>' +
+        esc(res.error) + '</div>';
+      return;
+    }
+
+    const valueLabel = String(rawValue).trim();
+    const steps = res.steps.map(renderStepLine).join('');
+
+    convResult.innerHTML =
+      '<div class="result-hero">' +
+        '<span class="base-tag">(' + esc(valueLabel) + ')<sub>' + src + '</sub></span>' +
+        '<span class="equals">=</span>' +
+        '<span class="base-tag result">(' + esc(res.result) + ')<sub>' + dst + '</sub></span>' +
+      '</div>' +
+      '<div class="steps">' + steps + '</div>';
+  }
+
+  function runConversion() {
+    const value = convValue.value;
+    const src = state.convert.src;
+    const dst = state.convert.dst;
+    const res = window.DemoLogic.convert(value, src, dst);
+    renderConversion(res, src, dst, value);
+  }
+
+  $$('button', srcBases).forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.convert.src = Number(button.dataset.base);
+      syncSegmented(srcBases, 'base', state.convert.src);
+    });
+  });
+
+  $$('button', dstBases).forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.convert.dst = Number(button.dataset.base);
+      syncSegmented(dstBases, 'base', state.convert.dst);
+    });
+  });
+
+  $$('#conv-presets .preset').forEach(function (button) {
+    button.addEventListener('click', function () {
+      convValue.value = button.dataset.value;
+      state.convert.src = Number(button.dataset.src);
+      state.convert.dst = Number(button.dataset.dst);
+      syncSegmented(srcBases, 'base', state.convert.src);
+      syncSegmented(dstBases, 'base', state.convert.dst);
+      runConversion();
+    });
+  });
+
+  $('#conv-run').addEventListener('click', runConversion);
+  convValue.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      runConversion();
+    }
+  });
+
+  /* ------------------------------------------------------------------
+   * 补码加减法
+   * ------------------------------------------------------------------ */
+  const compA = $('#comp-a');
+  const compB = $('#comp-b');
+  const compOp = $('#comp-op');
+  const compBits = $('#comp-bits');
+  const compResult = $('#comp-result');
+
+  function renderCompError(message) {
+    compResult.innerHTML = '<div class="error-box"><strong>输入有误：</strong>' +
+      esc(message) + '</div>';
+  }
+
+  function codeRow(label, value) {
+    return '<div class="code-row">' +
+      '<span class="code-label">' + label + '</span>' +
+      '<span class="code-bits">' + bitsHtml(value) + '</span>' +
+    '</div>';
+  }
+
+  function renderComplement(data) {
+    const bits = data.bits;
+    const aCodes = data.aCodes;
+    const bCodes = data.bCodes;
+
+    const verdict = data.overflow
+      ? '<span class="verdict bad">⚠ 发生溢出</span>' +
+        '<span class="verdict-note">预期结果超出 ' + bits + ' 位有符号数的表示范围</span>'
+      : '<span class="verdict good">✓ 未发生溢出</span>' +
+        '<span class="verdict-note">补码还原成十进制：' + data.decimalResult + '</span>';
+
+    const bDisplay = data.originalB < 0
+      ? '(' + data.originalB + ')'
+      : String(data.originalB);
+    const expr = data.originalA + ' ' +
+      (data.originalOp === '-' ? '−' : '+') + ' ' +
+      bDisplay;
+    const resultPart = data.overflow ? '→ 溢出' : '= ' + data.decimalResult;
+
+    const notesHtml = data.notes.length
+      ? '<ul class="notes">' + data.notes.map(function (note) {
+          return '<li>' + esc(note) + '</li>';
+        }).join('') + '</ul>'
+      : '';
+
+    const bCaption = data.originalOp === '-'
+      ? '<div class="code-caption">原式中的 B = ' + esc(data.originalB) +
+        '，此处按 −B = ' + esc(data.b) + ' 处理</div>'
+      : '';
+
+    const addition = data.addition;
+    const carryText = '最高位进位 ' + addition.carry;
+
+    compResult.innerHTML =
+      '<div class="comp-verdict-row">' + verdict + '</div>' +
+      '<div class="big-expression ' + (data.overflow ? 'over' : '') + '">' +
+        esc(expr) + ' <span class="res">' + esc(resultPart) + '</span>' +
+      '</div>' +
+      notesHtml +
+      '<div class="code-grid">' +
+        '<div class="code-card">' +
+          '<h3>数据 A = ' + esc(data.a) + '</h3>' +
+          codeRow('原码', aCodes.original) +
+          codeRow('反码', aCodes.inverse) +
+          codeRow('补码', aCodes.complement) +
+        '</div>' +
+        '<div class="code-card">' +
+          '<h3>数据 B = ' + esc(data.b) + '</h3>' +
+          bCaption +
+          codeRow('原码', bCodes.original) +
+          codeRow('反码', bCodes.inverse) +
+          codeRow('补码', bCodes.complement) +
+        '</div>' +
+      '</div>' +
+      '<div class="addition-card">' +
+        '<div class="addition-head">' +
+          '<h3>补码加法</h3>' +
+          '<span class="addition-expr">' + esc(data.a) + ' + (' + esc(data.b) + ')</span>' +
+        '</div>' +
+        '<div class="add-line">' +
+          '<span class="add-op"></span>' +
+          '<span class="add-bits">' + bitsHtml(aCodes.complement) + '</span>' +
+        '</div>' +
+        '<div class="add-line">' +
+          '<span class="add-op">+</span>' +
+          '<span class="add-bits">' + bitsHtml(bCodes.complement) + '</span>' +
+        '</div>' +
+        '<div class="add-line rule">' +
+          '<span class="add-op"></span>' +
+          '<span class="add-bits">' + '-'.repeat(bits) + '</span>' +
+        '</div>' +
+        '<div class="add-line">' +
+          '<span class="add-op"></span>' +
+          '<span class="add-bits">' + bitsHtml(addition.result) + '</span>' +
+          '<span class="add-carry">' + esc(carryText) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="comp-foot">' +
+        '<span>位宽：' + bits + ' 位</span>' +
+        '<span>有符号数范围：' + data.low + ' ~ ' + data.high + '</span>' +
+        '<span>溢出判断：' + (data.overflow ? '同号相加，结果异号 → 发生溢出' : '未发生溢出') + '</span>' +
+      '</div>';
+  }
+
+  function runComplement() {
+    const aText = compA.value.trim();
+    const bText = compB.value.trim();
+
+    if (!/^[+-]?\d+$/.test(aText) || !/^[+-]?\d+$/.test(bText)) {
+      renderCompError('输入格式错误，请重新输入整数');
+      return;
+    }
+
+    const a = Number(aText);
+    const b = Number(bText);
+
+    try {
+      const data = window.DemoLogic.simulateComplement(
+        a, b, state.comp.op, state.comp.bits
+      );
+      renderComplement(data);
+    } catch (err) {
+      renderCompError(err.message);
+    }
+  }
+
+  compOp.addEventListener('click', function (event) {
+    const button = event.target.closest('button[data-op]');
+    if (!button) return;
+    state.comp.op = button.dataset.op;
+    syncSegmented(compOp, 'op', state.comp.op);
+  });
+
+  compBits.addEventListener('click', function (event) {
+    const button = event.target.closest('button[data-bits]');
+    if (!button) return;
+    state.comp.bits = Number(button.dataset.bits);
+    syncSegmented(compBits, 'bits', state.comp.bits);
+  });
+
+  $$('#comp-presets .preset').forEach(function (button) {
+    button.addEventListener('click', function () {
+      compA.value = button.dataset.a;
+      compB.value = button.dataset.b;
+      state.comp.op = button.dataset.op;
+      state.comp.bits = Number(button.dataset.bits);
+      syncSegmented(compOp, 'op', state.comp.op);
+      syncSegmented(compBits, 'bits', state.comp.bits);
+      runComplement();
+    });
+  });
+
+  $('#comp-run').addEventListener('click', runComplement);
+  [compA, compB].forEach(function (input) {
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        runComplement();
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------
+   * 选项卡 / 全屏
+   * ------------------------------------------------------------------ */
+  const tabs = $$('.tab');
+  const panels = $$('.panel');
+
+  function activateTab(name) {
+    tabs.forEach(function (tab) {
+      const active = tab.dataset.tab === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    panels.forEach(function (panel) {
+      panel.classList.toggle('active', panel.id === 'panel-' + name);
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activateTab(tab.dataset.tab);
+    });
+  });
+
+  const fullscreenBtn = $('#fullscreen-btn');
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function () {});
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  fullscreenBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', function () {
+    fullscreenBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏演示';
+  });
+
+  document.addEventListener('keydown', function (event) {
+    const tag = (event.target && event.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (event.key === '1') {
+      activateTab('convert');
+    } else if (event.key === '2') {
+      activateTab('complement');
+    } else if (event.key.toLowerCase() === 'f') {
+      toggleFullscreen();
+    }
+  });
+
+  /* 初始状态下先把默认示例算出来，页面一打开就能看到效果 */
+  runConversion();
+  runComplement();
+
+  /* 支持通过 URL 参数直接定位演示数据，例如：
+   *   ?tab=complement&a=-128&b=1&op=%2B&bits=8
+   *   ?value=1A&src=16&dst=10
+   */
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const initialTab = params.get('tab') ||
+      (window.location.hash === '#complement' ? 'complement' : 'convert');
+    activateTab(initialTab === 'complement' ? 'complement' : 'convert');
+
+    if (params.has('value')) {
+      convValue.value = params.get('value');
+      if (params.has('src')) {
+        state.convert.src = Number(params.get('src'));
+        syncSegmented(srcBases, 'base', state.convert.src);
+      }
+      if (params.has('dst')) {
+        state.convert.dst = Number(params.get('dst'));
+        syncSegmented(dstBases, 'base', state.convert.dst);
+      }
+      runConversion();
+    }
+
+    if (params.has('a') || params.has('b')) {
+      if (params.has('a')) compA.value = params.get('a');
+      if (params.has('b')) compB.value = params.get('b');
+      if (params.has('op')) {
+        const op = params.get('op');
+        if (op === '+' || op === '-') {
+          state.comp.op = op;
+          syncSegmented(compOp, 'op', op);
+        }
+      }
+      if (params.has('bits')) {
+        const bits = Number(params.get('bits'));
+        if (bits === 8 || bits === 16) {
+          state.comp.bits = bits;
+          syncSegmented(compBits, 'bits', bits);
+        }
+      }
+      runComplement();
+    }
+  } catch (err) {
+    activateTab('convert');
+  }
+})();
+
+</script>
+</body>
+</html>
