@@ -1,12 +1,10 @@
+# -*- coding: utf-8 -*-
 # ui.py - 命令行界面
-from converter import Converter
-from complement import Complement
+from converter import convert
+from complement import simulate_complement
+
 
 class UI:
-    def __init__(self):
-        self.converter = Converter()
-        self.complement = Complement()
-
     def show_menu(self):
         print("===== 进制转换与补码运算系统 =====")
         print("1. 进制转换")
@@ -21,8 +19,14 @@ class UI:
             if src_base not in (2, 8, 10, 16) or dst_base not in (2, 8, 10, 16):
                 print("进制只能是 2/8/10/16")
                 return
-            result = self.converter.convert(num, src_base, dst_base)
-            print(f"转换结果: {result}")
+
+            out = convert(num, src_base, dst_base)
+            if out["error"]:
+                print(out["error"])
+            else:
+                for line in out["steps"]:
+                    print(line)
+                print("转换结果：", out["result"])
         except ValueError:
             print("输入格式错误，请重新输入")
 
@@ -34,8 +38,14 @@ class UI:
             if op not in ("+", "-"):
                 print("运算符只能是 + 或 -")
                 return
-            result = self.complement.calculate(a, b, op)
-            print(f"运算结果: {result}")
+
+            bit_width = input("请输入位宽(8/16，直接回车默认8): ").strip()
+            bits = 8 if bit_width == "" else int(bit_width)
+            if bits not in (8, 16):
+                print("位宽只能是 8 或 16")
+                return
+
+            simulate_complement(int(a), int(b), op, bits)
         except ValueError:
             print("输入格式错误，请重新输入")
 
@@ -52,6 +62,7 @@ class UI:
                 break
             else:
                 print("无效选择，请重试")
+
 
 if __name__ == "__main__":
     UI().run()
