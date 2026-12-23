@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>进制转换与补码演示器 · 计算机导论第 3 组</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">01</div>
+        <div>
+          <div class="eyebrow">计算机导论 · 第 3 组</div>
+          <h1>进制转换与补码演示器</h1>
+          <p class="tagline">不只告诉你答案，把每一步算给你看。</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="ghost-btn" id="fullscreen-btn">全屏演示</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="功能切换">
+      <button type="button" class="tab active" data-tab="convert" aria-selected="true">进制转换</button>
+      <button type="button" class="tab" data-tab="complement" aria-selected="false">补码加减法</button>
+      <span class="tab-hint">按 1 / 2 切换</span>
+    </nav>
+
+    <main>
+      <section id="panel-convert" class="panel active">
+        <div class="workspace">
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">01</span>
+              <h2>输入参数</h2>
+            </div>
+
+            <label class="field">
+              <span>要转换的数值</span>
+              <input id="conv-value" type="text" value="23" placeholder="例如 23、-7、1A、FF" autocomplete="off" spellcheck="false">
+            </label>
+
+            <div class="base-row">
+              <div class="field">
+                <span>源进制</span>
+                <div class="segmented" id="src-bases" role="group" aria-label="源进制">
+                  <button type="button" data-base="2">2</button>
+                  <button type="button" data-base="8">8</button>
+                  <button type="button" data-base="10" class="active">10</button>
+                  <button type="button" data-base="16">16</button>
+                </div>
+              </div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="field">
+                <span>目标进制</span>
+                <div class="segmented" id="dst-bases" role="group" aria-label="目标进制">
+                  <button type="button" data-base="2" class="active">2</button>
+                  <button type="button" data-base="8">8</button>
+                  <button type="button" data-base="10">10</button>
+                  <button type="button" data-base="16">16</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="presets" id="conv-presets" aria-label="转换示例">
+              <button type="button" class="preset" data-value="23" data-src="10" data-dst="2">23₁₀ → ₂</button>
+              <button type="button" class="preset" data-value="1A" data-src="16" data-dst="10">1A₁₆ → ₁₀</button>
+              <button type="button" class="preset" data-value="777" data-src="8" data-dst="10">777₈ → ₁₀</button>
+              <button type="button" class="preset" data-value="-23" data-src="10" data-dst="2">−23₁₀ → ₂</button>
+              <button type="button" class="preset" data-value="FF" data-src="16" data-dst="2">FF₁₆ → ₂</button>
+              <button type="button" class="preset" data-value="0" data-src="10" data-dst="2">0₁₀ → ₂</button>
+            </div>
+
+            <button type="button" id="conv-run" class="primary-btn">开始演示</button>
+            <p class="hint">支持 2 / 8 / 10 / 16 进制互转；可输入负数，十六进制字母大小写均可。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">02</span>
+              <h2>结果与推导步骤</h2>
+            </div>
+            <div id="conv-result" class="result-area" aria-live="polite">
+              <p class="empty-text">输入数值并点击「开始演示」。</p>
+            </div>
+          </div>
+        </div>
+        <p class="panel-foot">先按权展开还原成十进制，再用除基取余转成目标进制；每一步中间算式都会列出来。</p>
+      </section>
+
+      <section id="panel-complement" class="panel">
+        <div class="workspace">
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">01</span>
+              <h2>输入参数</h2>
+            </div>
+
+            <div class="dual-inputs">
+              <label class="field">
+                <span>第一个数 A</span>
+                <input id="comp-a" type="text" value="10" placeholder="例如 10 或 -5" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="field">
+                <span>第二个数 B</span>
+                <input id="comp-b" type="text" value="20" placeholder="例如 20 或 -128" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+
+            <div class="settings-row">
+              <div class="field">
+                <span>运算</span>
+                <div class="segmented" id="comp-op" role="group" aria-label="运算">
+                  <button type="button" data-op="+" class="active">A + B</button>
+                  <button type="button" data-op="-">A − B</button>
+                </div>
+              </div>
+              <div class="field">
+                <span>位宽</span>
+                <div class="segmented" id="comp-bits" role="group" aria-label="位宽">
+                  <button type="button" data-bits="8" class="active">8 位</button>
+                  <button type="button" data-bits="16">16 位</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="presets" id="comp-presets" aria-label="补码示例">
+              <button type="button" class="preset" data-a="10" data-b="20" data-op="+" data-bits="8">10 + 20</button>
+              <button type="button" class="preset" data-a="100" data-b="50" data-op="+" data-bits="8">100 + 50（溢出）</button>
+              <button type="button" class="preset" data-a="-128" data-b="1" data-op="+" data-bits="8">−128 + 1</button>
+              <button type="button" class="preset" data-a="-1" data-b="-128" data-op="-" data-bits="8">−1 − (−128)</button>
+              <button type="button" class="preset" data-a="-32768" data-b="1" data-op="+" data-bits="16">−32768 + 1</button>
+              <button type="button" class="preset" data-a="0" data-b="-32768" data-op="-" data-bits="16">0 − (−32768)</button>
+            </div>
+
+            <button type="button" id="comp-run" class="primary-btn">开始演示</button>
+            <p class="hint">8 位范围 −128 ~ 127，16 位范围 −32768 ~ 32767；越界输入会给出提示。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="step-no">02</span>
+              <h2>机器数与补码加法</h2>
+            </div>
+            <div id="comp-result" class="result-area" aria-live="polite">
+              <p class="empty-text">输入两个数并点击「开始演示」。</p>
+            </div>
+          </div>
+        </div>
+        <p class="panel-foot">先写出原码、反码、补码；减法统一转成“A + (−B)”，再按位相加并判断是否溢出。</p>
+      </section>
+    </main>
+
+    <footer>
+      进制转换与补码演示器 · 计算机导论第 3 组 · Web 交互演示版<br>
+      核心算法与仓库中的 Python 版本保持一致
+    </footer>
+  </div>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
