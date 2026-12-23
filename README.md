@@ -35,7 +35,7 @@
 - **可对照**：答案和过程同时给出，方便学生自己核对；
 - **专心做一件事**：只解决「进制转换」和「补码运算」两个知识点，不堆功能。
 
-本仓库当前由 **陈冠宇** 负责其中的 `converter.py`（进制转换核心算法）模块，其余模块由组员在各自分支开发。
+本仓库已完成 Python 核心算法（`converter.py`、`complement.py`）、命令行界面（`ui.py`）、网页交互演示版（`web/`）、单元测试（`tests/`）与答辩演示文稿（`答辩演示.pptx`）。
 
 ---
 
@@ -62,11 +62,22 @@
 
 ![界面设计草图](images/converter_ui_sketch.png)
 
+### 2.3 网页交互演示版
+
+为了方便课堂展示和录屏，项目还提供了网页交互演示版（`web/`），包含进制转换和补码加减法两个页面，可以逐步展示计算过程：
+
+![网页版：进制转换](web/preview/preview-convert.png)
+
+![网页版：补码加减法](web/preview/preview-complement.png)
+
+直接双击 `web/index.html` 或 `web/standalone.html` 即可打开，详细说明见 [web/README.md](web/README.md)。
+
 ---
 
 ## 3. 功能特性
 
 - **四种进制任意互转**：支持 **2 / 8 / 10 / 16** 进制两两互转，共 12 种组合；
+- **网页交互演示版**：浏览器端可视化，支持示例按钮、逐步动画与全屏演示，适合课堂展示和录屏；
 - **两种算法都完整展示**：
   - 任意进制 → 十进制：**按权展开法**，例如 `(1A)₁₆ = 1×16¹ + A×16⁰ = 16 + 10 = 26`；
   - 十进制 → 任意进制：**除基取余法**，除到商为 0，余数倒序读取；
@@ -85,6 +96,7 @@
 | 操作系统 | Windows / macOS / Linux 均可 |
 | Python | **3.8 及以上**（推荐 3.10+） |
 | 第三方库 | **无**，只用 Python 标准库 |
+| 浏览器 | 网页演示版需要现代浏览器（Chrome / Edge 等），不需要 Python |
 | 编辑器 | 任意，推荐 VS Code |
 
 > 本项目当前实现（包括 `ui.py` 命令行界面）只依赖 Python 标准库，不依赖 tkinter；图中的图形界面仅为设计草图，尚未实现。
@@ -110,7 +122,7 @@ git clone https://github.com/cydwqd201002/intro-project-team3.git
 cd intro-project-team3
 ```
 
-> 这个仓库目前是**私有**的，需要组长把你加成协作者才能克隆。只是来看代码的话，可以跳过这一步，直接在网页上点 `converter.py` 阅读。
+> 这个仓库现在是**公开**的，可以直接克隆；如果访问受限，请联系组长确认仓库权限。
 
 ### 5.3 第三步：运行
 
@@ -128,7 +140,21 @@ python converter.py
 python ui.py
 ```
 
-### 5.4 遇到中文乱码怎么办（Windows）
+### 5.4 运行网页演示版
+
+直接双击 `web/index.html` 或 `web/standalone.html` 用浏览器打开即可，不需要 Python、服务器或第三方依赖。按 `F` 或点击页面右上角「全屏演示」进入全屏；更多功能和录屏说明见 [web/README.md](web/README.md)。
+
+### 5.5 运行单元测试
+
+在仓库根目录执行：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+当前共 **69** 个测试，全部通过。测试只依赖 Python 标准库 `unittest`。
+
+### 5.6 遇到中文乱码怎么办（Windows）
 
 如果输出里的中文变成了一堆乱码或者问号，是终端编码没对上。在运行前先执行一次：
 
@@ -173,10 +199,23 @@ intro-project-team3/
 ├── converter.py                        进制转换核心算法（陈冠宇，已实现）
 ├── complement.py                       补码加减法运算（樊浩然，已完成）
 ├── ui.py                               命令行界面（张松，已适配算法接口）
-├── tests/                              单元测试（苏垚鑫，开发中）
+├── web/                                网页交互演示版（课堂展示 / 录屏）
+│   ├── index.html
+│   ├── standalone.html                 单文件版（CSS / JS 内联）
+│   ├── style.css
+│   ├── logic.js                        浏览器端核心算法
+│   ├── app.js
+│   ├── preview/                        界面截图
+│   └── README.md                       网页版使用说明
+├── tests/                              单元测试（69 个，全部通过）
+│   ├── test_converter.py
+│   ├── test_complement.py
+│   ├── test_complement_boundary.py
+│   └── test_ui.py
 ├── images/
 │   ├── run_screenshot.png              命令行运行截图
 │   └── converter_ui_sketch.png         界面设计草图
+├── 答辩演示.pptx                        答辩演示文稿
 ├── Project_Requirements_and_Design.md  需求与设计文档
 ├── AI_Prompts_Log.md                   AI 协作日志
 ├── README.md                           本文件
@@ -193,7 +232,8 @@ intro-project-team3/
 | 进制转换算法 `converter.py` | 陈冠宇 | ✅ 已完成（96000 组交叉验证通过） |
 | 补码加减法 `complement.py` | 樊浩然 | ✅ 已完成（已含 8/16 位范围校验与边界修复） |
 | 命令行界面 `ui.py` | 张松 | ✅ 已完成（已适配算法接口） |
-| 单元测试与演示 PPT | 苏垚鑫 | 🚧 开发中 |
+| 网页交互演示版 `web/` | 白钰坤 | ✅ 已完成（课堂展示 / 录屏） |
+| 单元测试与演示 PPT | 苏垚鑫 | ✅ 已完成（69 个测试全部通过；PPT 已完成） |
 | README 与开源协议 | 陈冠宇 | ✅ 已完成 |
 
 ---
@@ -202,13 +242,15 @@ intro-project-team3/
 
 | 姓名 | 学号 | 负责模块 | 工作分支 |
 |---|---|---|---|
-| 白钰坤（组长） | 2610251234 | 需求文档、仓库管理、合并 PR | `docs/leader-requirements` |
+| 白钰坤（组长） | 2610251234 | 需求文档、仓库管理、合并 PR、网页演示版、补码边界修复 | `main`（仓库管理） |
 | **陈冠宇** | 2610251236 | 进制转换算法 `converter.py` | `feat/A-converter` |
 | 樊浩然 | 2610250789 | 补码加减法 `complement.py` | `feat/B-complement` |
-| 张松 | 2610251087 | 图形界面 `ui.py` | `feat/C-ui` |
-| 苏垚鑫 | 2610250058 | 单元测试、文档、演示 PPT | `docs/D-test-ppt` |
+| 张松 | 2610251087 | 命令行界面 `ui.py` | `feat/C-ui` |
+| 苏垚鑫 | 2610250058 | 单元测试、文档、演示 PPT | `docs/suyaoxin-requirements` |
 
 **协作方式**：每人从 `main` 拉出自己的分支 → 在自己的分支上开发 → 推送到 GitHub → 发起 Pull Request → 由组长审查并合并回 `main`。
+
+> **合并冲突处理记录**：2026-11-24 在 `feat/A-converter` 分支处理 `README.md` 标题冲突（提交 `3e8d929`），在 VS Code 中识别并删除 `<<<<<<<` / `=======` / `>>>>>>>` 冲突标记，协商保留信息更完整的标题后合并。详细经过见 `Project_Requirements_and_Design.md` 附录。
 
 ---
 
@@ -218,7 +260,7 @@ intro-project-team3/
 
 | 贡献者 | 学号 | 主要贡献 |
 |---|---|---|
-| 白钰坤 | 2610251234 | 项目初始化、需求文档初稿、分支与 PR 管理 |
+| 白钰坤 | 2610251234 | 项目初始化、需求文档初稿、分支与 PR 管理、网页交互演示版、补码边界修复 |
 | **陈冠宇** | 2610251236 | 需求文档补全、`converter.py` 核心算法、AI 协作日志、README 与开源协议 |
 | 樊浩然 | 2610250789 | 补码加减法运算模块 |
 | 张松 | 2610251087 | 命令行界面模块 |
