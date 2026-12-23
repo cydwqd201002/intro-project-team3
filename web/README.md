@@ -1,5 +1,7 @@
 # 进制转换与补码演示器 · Web 演示版
 
+**在线演示**：<https://ubiquitous-kleicha-78444a.netlify.app/>（托管于 Netlify）
+
 直接双击 `index.html` 用浏览器打开即可，不需要 Python、不需要服务器、不依赖任何第三方库。
 也可以使用同一目录下的单文件版 `standalone.html`（把 CSS / JS 都内联进一个 HTML）。
 
