@@ -6,6 +6,8 @@
 
 **一句话介绍**：不只告诉你 `23 = 10111`，还要把「为什么是 10111」一步一步算给你看。
 
+> **在线演示**：<https://ubiquitous-kleicha-78444a.netlify.app/>（托管于 Netlify）
+
 ---
 
 ## 目录
@@ -65,6 +67,8 @@
 ### 2.3 网页交互演示版
 
 为了方便课堂展示和录屏，项目还提供了网页交互演示版（`web/`），包含进制转换和补码加减法两个页面，可以逐步展示计算过程：
+
+**在线演示**：<https://ubiquitous-kleicha-78444a.netlify.app/>
 
 ![网页版：进制转换](web/preview/preview-convert.png)
 
@@ -142,7 +146,9 @@ python ui.py
 
 ### 5.4 运行网页演示版
 
-直接双击 `web/index.html` 或 `web/standalone.html` 用浏览器打开即可，不需要 Python、服务器或第三方依赖。按 `F` 或点击页面右上角「全屏演示」进入全屏；更多功能和录屏说明见 [web/README.md](web/README.md)。
+在线演示地址：<https://ubiquitous-kleicha-78444a.netlify.app/>。
+
+也可以在本地直接双击 `web/index.html` 或 `web/standalone.html` 用浏览器打开，不需要 Python、服务器或第三方依赖。按 `F` 或点击页面右上角「全屏演示」进入全屏；更多功能和录屏说明见 [web/README.md](web/README.md)。
 
 ### 5.5 运行单元测试
 
