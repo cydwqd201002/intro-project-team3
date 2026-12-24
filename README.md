@@ -37,7 +37,7 @@
 - **可对照**：答案和过程同时给出，方便学生自己核对；
 - **专心做一件事**：只解决「进制转换」和「补码运算」两个知识点，不堆功能。
 
-本仓库已完成 Python 核心算法（`converter.py`、`complement.py`）、命令行界面（`ui.py`）、网页交互演示版（`web/`）、单元测试（`tests/`）与答辩演示文稿（`答辩演示.pptx`）。
+本仓库已完成 Python 核心算法（`converter.py`、`complement.py`）、命令行界面（`ui.py`）、网页交互演示版（`web/`）、单元测试（`tests/`）与答辩演示文稿（`答辩演示.pptx` / `答辩演示.pdf`）。
 
 ---
 
@@ -160,6 +160,10 @@ python -m unittest discover -s tests -v
 
 当前共 **69** 个测试，全部通过。测试只依赖 Python 标准库 `unittest`。
 
+测试运行结果截图：
+
+![单元测试运行结果](images/test_results_photo.jpg)
+
 ### 5.6 遇到中文乱码怎么办（Windows）
 
 如果输出里的中文变成了一堆乱码或者问号，是终端编码没对上。在运行前先执行一次：
@@ -220,8 +224,10 @@ intro-project-team3/
 │   └── test_ui.py
 ├── images/
 │   ├── run_screenshot.png              命令行运行截图
-│   └── converter_ui_sketch.png         界面设计草图
+│   ├── converter_ui_sketch.png         界面设计草图
+│   └── test_results_photo.jpg          单元测试运行结果截图
 ├── 答辩演示.pptx                        答辩演示文稿
+├── 答辩演示.pdf                         答辩演示文稿（PDF 版）
 ├── Project_Requirements_and_Design.md  需求与设计文档
 ├── AI_Prompts_Log.md                   AI 协作日志
 ├── README.md                           本文件
